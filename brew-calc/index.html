@@ -12,11 +12,16 @@
   .section { background: #16213e; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
   .slider-group { margin-bottom: 14px; }
   .slider-group:last-child { margin-bottom: 0; }
-  .slider-group label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
-  .slider-group label span.val { color: #f0c040; font-weight: bold; }
+  .slider-group label { font-size: 0.9rem; margin-bottom: 4px; }
+  .slider-group .val-row { display: flex; align-items: center; gap: 6px; }
+  .slider-group .val-row span.val { color: #f0c040; font-weight: bold; min-width: 50px; text-align: right; }
   input[type="range"] { width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: #2a2a4e; border-radius: 3px; outline: none; }
   input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #f0c040; cursor: pointer; }
   input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #f0c040; cursor: pointer; border: none; }
+  .num-input { width: 70px; background: #2a2a4e; color: #e0e0e0; border: 1px solid #3a3a5e; border-radius: 5px; padding: 4px 6px; font-size: 0.85rem; text-align: center; }
+  .num-input:focus { border-color: #f0c040; outline: none; }
+  .slider-group .val-row { display: flex; align-items: center; gap: 6px; }
+  .slider-group .val-row span.val { color: #f0c040; font-weight: bold; min-width: 50px; text-align: right; }
   .hop-row { background: #1a1a3e; border-radius: 8px; padding: 14px; margin-bottom: 10px; border-left: 3px solid #f0c040; }
   .hop-row .row-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .hop-row .row-header span { font-weight: bold; color: #c0c0e0; }
@@ -37,6 +42,8 @@
   .hop-row.whirlpool .whirlpool-opts { display: block; }
   .hop-row .whirlpool-opts select { width: 100%; }
   .inline-label { font-size: 0.8rem; color: #90a0c0; margin-right: 6px; display: block; margin-bottom: 2px; }
+  .inline-num { width: 55px; background: #2a2a4e; color: #e0e0e0; border: 1px solid #3a3a5e; border-radius: 4px; padding: 2px 4px; font-size: 0.8rem; text-align: center; margin-left: 4px; }
+  .inline-num:focus { border-color: #f0c040; outline: none; }
   .total-ibu { font-size: 1.3rem; color: #f0c040; font-weight: bold; text-align: center; padding: 10px; background: #0f1a2e; border-radius: 8px; margin-bottom: 12px; }
 
   /* ── Mobile Responsive ── */
@@ -70,15 +77,29 @@
 
 <div class="section" id="core">
   <div class="slider-group">
-    <label>Volume <span class="val" id="vol-display">5.0</span> L</label>
+    <label>Volume</label>
+    <div class="val-row">
+      <span class="val" id="vol-display">5.0</span>
+      <input type="number" class="num-input" id="vol-num" min="0.5" max="50" step="0.1" value="5.0">
+      <span>L</span>
+    </div>
     <input type="range" id="volume" min="0.5" max="50" step="0.1" value="5">
   </div>
   <div class="slider-group">
-    <label>Malt <span class="val" id="malt-display">1000</span> g</label>
+    <label>Malt</label>
+    <div class="val-row">
+      <span class="val" id="malt-display">1000</span>
+      <input type="number" class="num-input" id="malt-num" min="100" max="8000" step="10" value="1000">
+      <span>g</span>
+    </div>
     <input type="range" id="malt" min="100" max="8000" step="10" value="1000">
   </div>
   <div class="slider-group">
-    <label>OG <span class="val" id="og-display">1.045</span></label>
+    <label>OG</label>
+    <div class="val-row">
+      <span class="val" id="og-display">1.045</span>
+      <input type="number" class="num-input" id="og-num" min="1.010" max="1.150" step="0.001" value="1.045">
+    </div>
     <input type="range" id="og" min="1.010" max="1.150" step="0.001" value="1.045">
   </div>
   <div style="font-size:0.85rem; color:#90a0c0; margin-top:6px;">Efficiency: 75% (fixed)</div>
@@ -86,7 +107,7 @@
 
 <div class="section" id="hops-section">
   <h2>Hop Additions</h2>
-  <div class="total-ibu">Total IBU: <span id="total-ibu-display">0.0</span></div>
+  <div class="total-ibu">Total IBU: <span id="total-ibu-display">0.0</span> <input type="number" class="num-input" id="total-ibu-num" min="0" max="120" step="0.5" value="0"></div>
   <input type="range" id="total-ibu-slider" min="0" max="120" step="0.5" value="0">
   <div style="font-size:0.8rem; text-align:center; color:#90a0c0; margin-bottom:12px;">Drag to scale all hop weights</div>
   <div id="hop-list"></div>
@@ -125,8 +146,14 @@ const maltDisplay = document.getElementById('malt-display');
 const ogDisplay = document.getElementById('og-display');
 const totalIbuSlider = document.getElementById('total-ibu-slider');
 const totalIbuDisplay = document.getElementById('total-ibu-display');
+const totalIbuNum = document.getElementById('total-ibu-num');
 const hopListEl = document.getElementById('hop-list');
 const addHopBtn = document.getElementById('add-hop');
+
+// Number inputs for core sliders
+const volNum = document.getElementById('vol-num');
+const maltNum = document.getElementById('malt-num');
+const ogNum = document.getElementById('og-num');
 
 // ─── Calculations ────────────────────────────────────────────────────
 function calcOg(maltG, volL, eff) {
@@ -143,9 +170,9 @@ function calcU(og, timeMin) {
   return 1.65 * Math.pow(0.000125, og - 1) * (1 - Math.exp(-0.04 * timeMin)) / 4.15;
 }
 
-function calcIbu(og, volL, aaPct, weightG, timeMin, temp) {
+function calcIbu(og, volL, aaPct, weightG, timeMin, temp, hopType) {
   let U = calcU(og, timeMin);
-  if (temp) {
+  if (hopType === 'whirlpool' && temp) {
     if (temp === 90) U *= 0.5;
     else if (temp === 80) U *= 0.25;
     else if (temp === 70) U *= 0.1;
@@ -156,7 +183,7 @@ function calcIbu(og, volL, aaPct, weightG, timeMin, temp) {
 function calcTotalIbu() {
   let total = 0;
   for (const hop of state.hops) {
-    total += calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp);
+    total += calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp, hop.type);
   }
   return total;
 }
@@ -165,7 +192,7 @@ function calcTotalIbu() {
 function renderHops() {
   hopListEl.innerHTML = '';
   for (const hop of state.hops) {
-    const ibu = calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp);
+    const ibu = calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp, hop.type);
     const row = document.createElement('div');
     row.className = 'hop-row' + (hop.type === 'whirlpool' ? ' whirlpool' : '');
     row.dataset.id = hop.id;
@@ -185,17 +212,23 @@ function renderHops() {
         <div class="small">
           <div class="inline-label">AA%</div>
           <input type="range" class="hop-aa" data-id="${hop.id}" min="0.5" max="20" step="0.5" value="${hop.aa}">
-          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.aa}%</div>
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">
+            <input type="number" class="inline-num hop-aa-num" data-id="${hop.id}" min="0.5" max="20" step="0.5" value="${hop.aa}">%
+          </div>
         </div>
         <div class="small">
           <div class="inline-label">Weight (g)</div>
           <input type="range" class="hop-weight" data-id="${hop.id}" min="0" max="100" step="0.5" value="${hop.weight}">
-          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.weight.toFixed(1)}g</div>
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">
+            <input type="number" class="inline-num hop-weight-num" data-id="${hop.id}" min="0" max="100" step="0.5" value="${hop.weight.toFixed(1)}">g
+          </div>
         </div>
         <div class="small">
           <div class="inline-label">Time (min)</div>
           <input type="range" class="hop-time" data-id="${hop.id}" min="0" max="120" step="1" value="${hop.time}">
-          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.time}min</div>
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">
+            <input type="number" class="inline-num hop-time-num" data-id="${hop.id}" min="0" max="120" step="1" value="${hop.time}">min
+          </div>
         </div>
       </div>
       <div class="whirlpool-opts">
@@ -246,7 +279,28 @@ volSlider.addEventListener('input', () => {
   state.og = Math.min(1.150, Math.max(1.010, state.og));
   ogSlider.value = state.og;
   ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
   volDisplay.textContent = state.volume.toFixed(1);
+  volNum.value = state.volume.toFixed(1);
+  renderHops();
+  state.adjusting = false;
+});
+
+volNum.addEventListener('change', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  let v = parseFloat(volNum.value);
+  if (isNaN(v)) v = 5.0;
+  v = Math.min(50, Math.max(0.5, v));
+  state.volume = v;
+  volSlider.value = v;
+  state.og = calcOg(state.malt, state.volume, state.efficiency);
+  state.og = Math.min(1.150, Math.max(1.010, state.og));
+  ogSlider.value = state.og;
+  ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
+  volDisplay.textContent = state.volume.toFixed(1);
+  volNum.value = state.volume.toFixed(1);
   renderHops();
   state.adjusting = false;
 });
@@ -259,7 +313,28 @@ maltSlider.addEventListener('input', () => {
   state.og = Math.min(1.150, Math.max(1.010, state.og));
   ogSlider.value = state.og;
   ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
   maltDisplay.textContent = state.malt;
+  maltNum.value = state.malt;
+  renderHops();
+  state.adjusting = false;
+});
+
+maltNum.addEventListener('change', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  let v = parseInt(maltNum.value);
+  if (isNaN(v)) v = 1000;
+  v = Math.min(8000, Math.max(100, v));
+  state.malt = v;
+  maltSlider.value = v;
+  state.og = calcOg(state.malt, state.volume, state.efficiency);
+  state.og = Math.min(1.150, Math.max(1.010, state.og));
+  ogSlider.value = state.og;
+  ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
+  maltDisplay.textContent = state.malt;
+  maltNum.value = state.malt;
   renderHops();
   state.adjusting = false;
 });
@@ -272,7 +347,28 @@ ogSlider.addEventListener('input', () => {
   state.malt = Math.min(8000, Math.max(100, state.malt));
   maltSlider.value = state.malt;
   maltDisplay.textContent = state.malt;
+  maltNum.value = state.malt;
   ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
+  renderHops();
+  state.adjusting = false;
+});
+
+ogNum.addEventListener('change', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  let v = parseFloat(ogNum.value);
+  if (isNaN(v)) v = 1.045;
+  v = Math.min(1.150, Math.max(1.010, v));
+  state.og = v;
+  ogSlider.value = v;
+  state.malt = calcMalt(state.og, state.volume, state.efficiency);
+  state.malt = Math.min(8000, Math.max(100, state.malt));
+  maltSlider.value = state.malt;
+  maltDisplay.textContent = state.malt;
+  maltNum.value = state.malt;
+  ogDisplay.textContent = state.og.toFixed(3);
+  ogNum.value = state.og.toFixed(3);
   renderHops();
   state.adjusting = false;
 });
@@ -284,6 +380,7 @@ totalIbuSlider.addEventListener('input', () => {
 
   const targetIbu = parseFloat(totalIbuSlider.value);
   totalIbuDisplay.textContent = targetIbu.toFixed(1);
+  totalIbuNum.value = targetIbu.toFixed(1);
 
   const currentTotal = calcTotalIbu();
   if (currentTotal > 0.01 && targetIbu > 0) {
@@ -302,6 +399,33 @@ totalIbuSlider.addEventListener('input', () => {
   state.adjusting = false;
 });
 
+totalIbuNum.addEventListener('change', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+
+  let targetIbu = parseFloat(totalIbuNum.value);
+  if (isNaN(targetIbu)) targetIbu = 0;
+  targetIbu = Math.min(120, Math.max(0, targetIbu));
+  totalIbuSlider.value = targetIbu;
+  totalIbuDisplay.textContent = targetIbu.toFixed(1);
+  totalIbuNum.value = targetIbu.toFixed(1);
+
+  const currentTotal = calcTotalIbu();
+  if (currentTotal > 0.01 && targetIbu > 0) {
+    const scale = targetIbu / currentTotal;
+    for (const hop of state.hops) {
+      hop.weight = Math.min(100, Math.max(0, +(hop.weight * scale).toFixed(1)));
+    }
+  } else if (targetIbu === 0) {
+    for (const hop of state.hops) {
+      hop.weight = 0;
+    }
+  }
+
+  renderHops();
+  state.adjusting = false;
+});
+
 // ─── Hop event delegation ──────────────────────────────────────────
 hopListEl.addEventListener('input', (e) => {
   if (state.adjusting) return;
@@ -314,13 +438,28 @@ hopListEl.addEventListener('input', (e) => {
 
   if (el.classList.contains('hop-aa')) {
     hop.aa = parseFloat(el.value);
+    // Sync the number input
+    const num = el.parentElement.querySelector('.hop-aa-num');
+    if (num) num.value = hop.aa;
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
   } else if (el.classList.contains('hop-weight')) {
-    hop.weight = parseFloat(el.value);
+    const raw = parseFloat(el.value);
+    hop.weight = Math.round(raw * 10) / 10;
+    // Sync the number input
+    const num = el.parentElement.querySelector('.hop-weight-num');
+    if (num) num.value = hop.weight.toFixed(1);
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
   } else if (el.classList.contains('hop-time')) {
     hop.time = parseFloat(el.value);
+    // Sync the number input
+    const num = el.parentElement.querySelector('.hop-time-num');
+    if (num) num.value = hop.time;
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
   }
 
-  renderHops();
   state.adjusting = false;
 });
 
@@ -335,11 +474,46 @@ hopListEl.addEventListener('change', (e) => {
 
   if (el.classList.contains('hop-type')) {
     hop.type = el.value;
+    // Full re-render needed because whirlpool-opts visibility changes
+    state.adjusting = false;
+    renderHops();
+    return;
   } else if (el.classList.contains('hop-temp')) {
     hop.temp = parseInt(el.value);
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
+  } else if (el.classList.contains('hop-aa-num')) {
+    let v = parseFloat(el.value);
+    if (isNaN(v)) v = hop.aa;
+    v = Math.min(20, Math.max(0.5, v));
+    hop.aa = v;
+    el.value = v;
+    const slider = el.closest('.small').querySelector('.hop-aa');
+    if (slider) slider.value = v;
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
+  } else if (el.classList.contains('hop-weight-num')) {
+    let v = parseFloat(el.value);
+    if (isNaN(v)) v = hop.weight;
+    v = Math.min(100, Math.max(0, v));
+    hop.weight = Math.round(v * 10) / 10;
+    el.value = hop.weight.toFixed(1);
+    const slider = el.closest('.small').querySelector('.hop-weight');
+    if (slider) slider.value = hop.weight;
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
+  } else if (el.classList.contains('hop-time-num')) {
+    let v = parseFloat(el.value);
+    if (isNaN(v)) v = hop.time;
+    v = Math.min(120, Math.max(0, v));
+    hop.time = v;
+    el.value = v;
+    const slider = el.closest('.small').querySelector('.hop-time');
+    if (slider) slider.value = v;
+    updateHopIbuDisplay(hop);
+    updateTotalIbuDisplay();
   }
 
-  renderHops();
   state.adjusting = false;
 });
 
@@ -350,6 +524,25 @@ hopListEl.addEventListener('click', (e) => {
   state.hops = state.hops.filter(h => h.id !== id);
   renderHops();
 });
+
+// ─── Partial update helpers ─────────────────────────────────────────
+function updateHopIbuDisplay(hop) {
+  const row = hopListEl.querySelector(`.hop-row[data-id="${hop.id}"]`);
+  if (!row) return;
+  const ibu = calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp, hop.type);
+  const el = row.querySelector('.ibu-contrib strong');
+  if (el) el.textContent = ibu.toFixed(1);
+}
+
+function updateTotalIbuDisplay() {
+  const total = calcTotalIbu();
+  state.totalIbu = total;
+  totalIbuDisplay.textContent = total.toFixed(1);
+  totalIbuNum.value = total.toFixed(1);
+  if (!state.adjusting) {
+    totalIbuSlider.value = total;
+  }
+}
 
 // ─── Add hop ────────────────────────────────────────────────────────
 addHopBtn.addEventListener('click', () => {
@@ -364,17 +557,92 @@ addHopBtn.addEventListener('click', () => {
   renderHops();
 });
 
+// ─── Local storage persistence ──────────────────────────────────────
+const STORAGE_KEY = 'brew-calc-state';
+
+function saveState() {
+  try {
+    const data = {
+      volume: state.volume,
+      malt: state.malt,
+      og: state.og,
+      hops: state.hops.map(h => ({
+        id: h.id,
+        type: h.type,
+        aa: h.aa,
+        weight: h.weight,
+        time: h.time,
+        temp: h.temp,
+      })),
+      hopIdCounter: hopIdCounter,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    // storage full or unavailable — silently ignore
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    state.volume = data.volume ?? 5.0;
+    state.malt = data.malt ?? 1000;
+    state.og = data.og ?? 1.045;
+    state.hops = (data.hops ?? []).map(h => ({
+      id: h.id,
+      type: h.type,
+      aa: h.aa,
+      weight: h.weight,
+      time: h.time,
+      temp: h.temp,
+    }));
+    hopIdCounter = data.hopIdCounter ?? 0;
+    return state.hops.length > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ─── Hook save into renderHops ──────────────────────────────────────
+const _origRenderHops = renderHops;
+renderHops = function () {
+  _origRenderHops();
+  saveState();
+};
+
 // ─── Init ────────────────────────────────────────────────────────────
-// Add one default hop
-state.hops.push({
-  id: ++hopIdCounter,
-  type: 'boil',
-  aa: 5,
-  weight: 0,
-  time: 60,
-  temp: 90,
-});
+if (!loadState()) {
+  // No saved state — add one default hop
+  state.hops.push({
+    id: ++hopIdCounter,
+    type: 'boil',
+    aa: 5,
+    weight: 0,
+    time: 60,
+    temp: 90,
+  });
+}
+// Sync DOM sliders to loaded/default state
+volSlider.value = state.volume;
+maltSlider.value = state.malt;
+ogSlider.value = state.og;
+volDisplay.textContent = state.volume.toFixed(1);
+volNum.value = state.volume.toFixed(1);
+maltDisplay.textContent = state.malt;
+maltNum.value = state.malt;
+ogDisplay.textContent = state.og.toFixed(3);
+ogNum.value = state.og.toFixed(3);
+totalIbuSlider.value = calcTotalIbu();
 renderHops();
+
+// Save after any partial update too
+const _origUpdateTotalIbuDisplay = updateTotalIbuDisplay;
+updateTotalIbuDisplay = function () {
+  _origUpdateTotalIbuDisplay();
+  saveState();
+};
 </script>
 </body>
 </html>
