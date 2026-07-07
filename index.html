@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace Index</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { max-width: 600px; width: 100%; }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #6e6e73;
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+    .project-list { list-style: none; }
+    .project-item {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .project-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .project-item a {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .project-icon {
+      font-size: 1.5rem;
+      width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .project-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .project-path {
+      color: #6e6e73;
+      font-size: 0.85rem;
+      font-family: "SF Mono", Monaco, "Consolas", monospace;
+    }
+    .empty {
+      color: #6e6e73;
+      font-style: italic;
+      text-align: center;
+      padding: 40px 0;
+    }
+    @media (max-width: 480px) {
+      body { padding: 24px 16px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📁 Projects</h1>
+    <p class="subtitle">Browse subfolder projects</p>
+    <ul class="project-list" id="project-list">
+      <li class="empty">Loading…</li>
+    </ul>
+  </div>
+
+  <script>
+    // Discover subfolders with an index.html by scanning the current directory.
+    // We use a simple fetch-based approach: try HEAD /subfolder/ for each known
+    // subfolder name extracted from the page's own URL or a hardcoded list.
+    //
+    // Since we cannot do directory listing from a static client, we use a
+    // convention: any subfolder with an index.html is registered below.
+    // Add new entries here when adding new subfolder projects.
+
+    const projects = [
+      { name: "Brew Recipe Calculator", path: "brew-calc", icon: "🍺" }
+    ];
+
+    function render(list) {
+      const el = document.getElementById("project-list");
+      if (list.length === 0) {
+        el.innerHTML = '<li class="empty">No projects found</li>';
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <li class="project-item">
+          <a href="${p.path}/">
+            <span class="project-icon">${p.icon || "📄"}</span>
+            <div>
+              <div class="project-name">${p.name}</div>
+              <div class="project-path">${p.path}/</div>
+            </div>
+          </a>
+        </li>
+      `).join("");
+    }
+
+    render(projects);
+  </script>
+</body>
+</html>
