@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Recipe Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #e0e0e0; padding: 20px; max-width: 900px; margin: 0 auto; }
+  h1 { color: #f0c040; margin-bottom: 24px; font-size: 1.6rem; text-align: center; }
+  h2 { color: #c0c0e0; font-size: 1.1rem; margin: 20px 0 12px; }
+  .section { background: #16213e; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .slider-group { margin-bottom: 14px; }
+  .slider-group:last-child { margin-bottom: 0; }
+  .slider-group label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+  .slider-group label span.val { color: #f0c040; font-weight: bold; }
+  input[type="range"] { width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: #2a2a4e; border-radius: 3px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #f0c040; cursor: pointer; }
+  input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #f0c040; cursor: pointer; border: none; }
+  .hop-row { background: #1a1a3e; border-radius: 8px; padding: 14px; margin-bottom: 10px; border-left: 3px solid #f0c040; }
+  .hop-row .row-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .hop-row .row-header span { font-weight: bold; color: #c0c0e0; }
+  .hop-row select, .hop-row input[type="range"] { margin-bottom: 6px; }
+  .hop-row select { background: #2a2a4e; color: #e0e0e0; border: 1px solid #3a3a5e; border-radius: 5px; padding: 8px; font-size: 0.9rem; width: 100%; }
+  .hop-row .ibu-contrib { font-size: 0.85rem; color: #80c080; }
+  .btn { background: #f0c040; color: #1a1a2e; border: none; border-radius: 6px; padding: 10px 18px; font-weight: bold; cursor: pointer; font-size: 0.9rem; min-height: 44px; }
+  .btn:hover { background: #e0b030; }
+  .btn-del { background: #5a2a2a; color: #e0a0a0; padding: 8px 14px; min-height: 38px; font-size: 0.85rem; }
+  .btn-del:hover { background: #7a3a3a; }
+  .btn-add { margin-top: 8px; width: 100%; }
+  .formulas { background: #0f1a2e; border-radius: 8px; padding: 14px; font-family: 'Courier New', monospace; font-size: 0.8rem; line-height: 1.6; color: #80b0d0; margin-top: 16px; }
+  .formulas strong { color: #f0c040; }
+  .flex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .flex-row > * { flex: 1; min-width: 80px; }
+  .flex-row .small { flex: 0.5; min-width: 70px; }
+  .whirlpool-opts { display: none; margin-top: 6px; }
+  .hop-row.whirlpool .whirlpool-opts { display: block; }
+  .hop-row .whirlpool-opts select { width: 100%; }
+  .inline-label { font-size: 0.8rem; color: #90a0c0; margin-right: 6px; display: block; margin-bottom: 2px; }
+  .total-ibu { font-size: 1.3rem; color: #f0c040; font-weight: bold; text-align: center; padding: 10px; background: #0f1a2e; border-radius: 8px; margin-bottom: 12px; }
+
+  /* ── Mobile Responsive ── */
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    h1 { font-size: 1.3rem; margin-bottom: 16px; }
+    .section { padding: 14px; border-radius: 8px; }
+    .flex-row { gap: 8px; }
+    .flex-row > * { min-width: 45%; flex: 1 1 auto; }
+    .flex-row .small { min-width: 45%; flex: 1 1 auto; }
+    .hop-row { padding: 12px; }
+    .hop-row select { font-size: 0.85rem; padding: 10px; }
+    .btn { padding: 12px 16px; font-size: 0.9rem; }
+    .total-ibu { font-size: 1.1rem; padding: 8px; }
+    .formulas { font-size: 0.75rem; padding: 12px; }
+    .inline-label { font-size: 0.75rem; }
+  }
+
+  @media (max-width: 400px) {
+    body { padding: 8px; }
+    .section { padding: 10px; }
+    .flex-row > *, .flex-row .small { min-width: 100%; }
+    .hop-row .row-header span { font-size: 0.85rem; }
+    input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
+    input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+  }
+</style>
+</head>
+<body>
+<h1>🍺 Brew Recipe Calculator</h1>
+
+<div class="section" id="core">
+  <div class="slider-group">
+    <label>Volume <span class="val" id="vol-display">5.0</span> L</label>
+    <input type="range" id="volume" min="0.5" max="50" step="0.1" value="5">
+  </div>
+  <div class="slider-group">
+    <label>Malt <span class="val" id="malt-display">1000</span> g</label>
+    <input type="range" id="malt" min="100" max="8000" step="10" value="1000">
+  </div>
+  <div class="slider-group">
+    <label>OG <span class="val" id="og-display">1.045</span></label>
+    <input type="range" id="og" min="1.010" max="1.150" step="0.001" value="1.045">
+  </div>
+  <div style="font-size:0.85rem; color:#90a0c0; margin-top:6px;">Efficiency: 75% (fixed)</div>
+</div>
+
+<div class="section" id="hops-section">
+  <h2>Hop Additions</h2>
+  <div class="total-ibu">Total IBU: <span id="total-ibu-display">0.0</span></div>
+  <input type="range" id="total-ibu-slider" min="0" max="120" step="0.5" value="0">
+  <div style="font-size:0.8rem; text-align:center; color:#90a0c0; margin-bottom:12px;">Drag to scale all hop weights</div>
+  <div id="hop-list"></div>
+  <button class="btn btn-add" id="add-hop">+ Add Hop Addition</button>
+</div>
+
+<div class="formulas" id="formulas">
+  <strong>Formulas</strong><br>
+  <strong>OG</strong> = 1 + (0.3 × M(kg) × eff) / V(L)<br>
+  <strong>IBU</strong> = (AA/100 × hops(g) × U × 1000) / V(L)<br>
+  <strong>U</strong> = 1.65 × 0.000125^(OG − 1) × (1 − e^(−0.04 × t(min))) / 4.15<br>
+  <strong>Whirlpool factor</strong>: 90°C × 0.5 &nbsp;|&nbsp; 80°C × 0.25 &nbsp;|&nbsp; 70°C × 0.1
+</div>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────────
+const state = {
+  volume: 5.0,
+  malt: 1000,   // g
+  og: 1.045,
+  efficiency: 0.75,
+  hops: [],       // { id, type, aa, weight, time, temp }
+  totalIbu: 0,
+  // flag to prevent feedback loops
+  adjusting: false,
+};
+
+let hopIdCounter = 0;
+
+// ─── DOM refs ────────────────────────────────────────────────────────
+const volSlider = document.getElementById('volume');
+const maltSlider = document.getElementById('malt');
+const ogSlider = document.getElementById('og');
+const volDisplay = document.getElementById('vol-display');
+const maltDisplay = document.getElementById('malt-display');
+const ogDisplay = document.getElementById('og-display');
+const totalIbuSlider = document.getElementById('total-ibu-slider');
+const totalIbuDisplay = document.getElementById('total-ibu-display');
+const hopListEl = document.getElementById('hop-list');
+const addHopBtn = document.getElementById('add-hop');
+
+// ─── Calculations ────────────────────────────────────────────────────
+function calcOg(maltG, volL, eff) {
+  const mKg = maltG / 1000;
+  return 1 + (0.3 * mKg * eff) / volL;
+}
+
+function calcMalt(og, volL, eff) {
+  const mKg = ((og - 1) * volL) / (0.3 * eff);
+  return Math.round(mKg * 1000);
+}
+
+function calcU(og, timeMin) {
+  return 1.65 * Math.pow(0.000125, og - 1) * (1 - Math.exp(-0.04 * timeMin)) / 4.15;
+}
+
+function calcIbu(og, volL, aaPct, weightG, timeMin, temp) {
+  let U = calcU(og, timeMin);
+  if (temp) {
+    if (temp === 90) U *= 0.5;
+    else if (temp === 80) U *= 0.25;
+    else if (temp === 70) U *= 0.1;
+  }
+  return (aaPct / 100 * weightG * U * 1000) / volL;
+}
+
+function calcTotalIbu() {
+  let total = 0;
+  for (const hop of state.hops) {
+    total += calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp);
+  }
+  return total;
+}
+
+// ─── Render ──────────────────────────────────────────────────────────
+function renderHops() {
+  hopListEl.innerHTML = '';
+  for (const hop of state.hops) {
+    const ibu = calcIbu(state.og, state.volume, hop.aa, hop.weight, hop.time, hop.temp);
+    const row = document.createElement('div');
+    row.className = 'hop-row' + (hop.type === 'whirlpool' ? ' whirlpool' : '');
+    row.dataset.id = hop.id;
+    row.innerHTML = `
+      <div class="row-header">
+        <span>${hop.type === 'boil' ? '🔥 Boil' : '🌀 Whirlpool'}</span>
+        <button class="btn btn-del" data-id="${hop.id}">✕ Remove</button>
+      </div>
+      <div class="flex-row">
+        <div>
+          <div class="inline-label">Type</div>
+          <select class="hop-type" data-id="${hop.id}">
+            <option value="boil" ${hop.type === 'boil' ? 'selected' : ''}>Boil</option>
+            <option value="whirlpool" ${hop.type === 'whirlpool' ? 'selected' : ''}>Whirlpool</option>
+          </select>
+        </div>
+        <div class="small">
+          <div class="inline-label">AA%</div>
+          <input type="range" class="hop-aa" data-id="${hop.id}" min="0.5" max="20" step="0.5" value="${hop.aa}">
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.aa}%</div>
+        </div>
+        <div class="small">
+          <div class="inline-label">Weight (g)</div>
+          <input type="range" class="hop-weight" data-id="${hop.id}" min="0" max="100" step="0.5" value="${hop.weight}">
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.weight.toFixed(1)}g</div>
+        </div>
+        <div class="small">
+          <div class="inline-label">Time (min)</div>
+          <input type="range" class="hop-time" data-id="${hop.id}" min="0" max="120" step="1" value="${hop.time}">
+          <div style="font-size:0.75rem; text-align:center; color:#f0c040;">${hop.time}min</div>
+        </div>
+      </div>
+      <div class="whirlpool-opts">
+        <div class="inline-label">Temperature</div>
+        <select class="hop-temp" data-id="${hop.id}">
+          <option value="90" ${hop.temp === 90 ? 'selected' : ''}>90°C (×0.5)</option>
+          <option value="80" ${hop.temp === 80 ? 'selected' : ''}>80°C (×0.25)</option>
+          <option value="70" ${hop.temp === 70 ? 'selected' : ''}>70°C (×0.1)</option>
+        </select>
+      </div>
+      <div class="ibu-contrib">IBU contribution: <strong>${ibu.toFixed(1)}</strong></div>
+    `;
+    hopListEl.appendChild(row);
+  }
+
+  // Update total IBU display
+  const total = calcTotalIbu();
+  state.totalIbu = total;
+  totalIbuDisplay.textContent = total.toFixed(1);
+
+  // Only update slider if not being dragged (to avoid loop)
+  if (!state.adjusting) {
+    totalIbuSlider.value = total;
+  }
+}
+
+function updateAll() {
+  if (state.adjusting) return;
+
+  state.volume = parseFloat(volSlider.value);
+  state.malt = parseInt(maltSlider.value);
+  state.og = parseFloat(ogSlider.value);
+
+  volDisplay.textContent = state.volume.toFixed(1);
+  maltDisplay.textContent = state.malt;
+  ogDisplay.textContent = state.og.toFixed(3);
+
+  renderHops();
+}
+
+// ─── Slider event handlers ──────────────────────────────────────────
+volSlider.addEventListener('input', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  state.volume = parseFloat(volSlider.value);
+  // Recalc OG from malt+volume
+  state.og = calcOg(state.malt, state.volume, state.efficiency);
+  state.og = Math.min(1.150, Math.max(1.010, state.og));
+  ogSlider.value = state.og;
+  ogDisplay.textContent = state.og.toFixed(3);
+  volDisplay.textContent = state.volume.toFixed(1);
+  renderHops();
+  state.adjusting = false;
+});
+
+maltSlider.addEventListener('input', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  state.malt = parseInt(maltSlider.value);
+  state.og = calcOg(state.malt, state.volume, state.efficiency);
+  state.og = Math.min(1.150, Math.max(1.010, state.og));
+  ogSlider.value = state.og;
+  ogDisplay.textContent = state.og.toFixed(3);
+  maltDisplay.textContent = state.malt;
+  renderHops();
+  state.adjusting = false;
+});
+
+ogSlider.addEventListener('input', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+  state.og = parseFloat(ogSlider.value);
+  state.malt = calcMalt(state.og, state.volume, state.efficiency);
+  state.malt = Math.min(8000, Math.max(100, state.malt));
+  maltSlider.value = state.malt;
+  maltDisplay.textContent = state.malt;
+  ogDisplay.textContent = state.og.toFixed(3);
+  renderHops();
+  state.adjusting = false;
+});
+
+// ─── Total IBU slider (scales all hop weights) ────────────────────
+totalIbuSlider.addEventListener('input', () => {
+  if (state.adjusting) return;
+  state.adjusting = true;
+
+  const targetIbu = parseFloat(totalIbuSlider.value);
+  totalIbuDisplay.textContent = targetIbu.toFixed(1);
+
+  const currentTotal = calcTotalIbu();
+  if (currentTotal > 0.01 && targetIbu > 0) {
+    const scale = targetIbu / currentTotal;
+    for (const hop of state.hops) {
+      hop.weight = Math.min(100, Math.max(0, +(hop.weight * scale).toFixed(1)));
+    }
+  } else if (targetIbu === 0) {
+    for (const hop of state.hops) {
+      hop.weight = 0;
+    }
+  }
+
+  // Update actual slider values after scale
+  renderHops();
+  state.adjusting = false;
+});
+
+// ─── Hop event delegation ──────────────────────────────────────────
+hopListEl.addEventListener('input', (e) => {
+  if (state.adjusting) return;
+  const el = e.target;
+  const id = parseInt(el.dataset.id);
+  const hop = state.hops.find(h => h.id === id);
+  if (!hop) return;
+
+  state.adjusting = true;
+
+  if (el.classList.contains('hop-aa')) {
+    hop.aa = parseFloat(el.value);
+  } else if (el.classList.contains('hop-weight')) {
+    hop.weight = parseFloat(el.value);
+  } else if (el.classList.contains('hop-time')) {
+    hop.time = parseFloat(el.value);
+  }
+
+  renderHops();
+  state.adjusting = false;
+});
+
+hopListEl.addEventListener('change', (e) => {
+  if (state.adjusting) return;
+  const el = e.target;
+  const id = parseInt(el.dataset.id);
+  const hop = state.hops.find(h => h.id === id);
+  if (!hop) return;
+
+  state.adjusting = true;
+
+  if (el.classList.contains('hop-type')) {
+    hop.type = el.value;
+  } else if (el.classList.contains('hop-temp')) {
+    hop.temp = parseInt(el.value);
+  }
+
+  renderHops();
+  state.adjusting = false;
+});
+
+hopListEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn-del');
+  if (!btn) return;
+  const id = parseInt(btn.dataset.id);
+  state.hops = state.hops.filter(h => h.id !== id);
+  renderHops();
+});
+
+// ─── Add hop ────────────────────────────────────────────────────────
+addHopBtn.addEventListener('click', () => {
+  state.hops.push({
+    id: ++hopIdCounter,
+    type: 'boil',
+    aa: 5,
+    weight: 10,
+    time: 60,
+    temp: 90,
+  });
+  renderHops();
+});
+
+// ─── Init ────────────────────────────────────────────────────────────
+// Add one default hop
+state.hops.push({
+  id: ++hopIdCounter,
+  type: 'boil',
+  aa: 5,
+  weight: 0,
+  time: 60,
+  temp: 90,
+});
+renderHops();
+</script>
+</body>
+</html>
